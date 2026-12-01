@@ -1,4 +1,4 @@
-// Find a movie by name in Bitmagnet's crawl: releases grouped under the film
+// Find a movie (or TV episode) by name in Bitmagnet's crawl: releases grouped under the film
 // they were matched to, like labels on film cans (ui-design.md §4.1).
 import { useEffect, useState } from "react";
 import { ApiError, api, type FilmGroup, type TorrentRelease, type TorrentSearch } from "../api";
@@ -118,7 +118,7 @@ export function FindSheet({
       )}
       {empty && !looking && !error && (
         <p className="fog measure">
-          Bitmagnet hasn't seen a movie torrent called that. It keeps crawling, so try another spelling or check
+          Bitmagnet hasn't seen a movie or show torrent called that. It keeps crawling, so try another spelling or check
           back later.
         </p>
       )}
@@ -131,7 +131,9 @@ export function FindSheet({
                 {f.year && <span>{f.year}</span>}
                 {fmtRuntime(f.runtime_min) && <span>{fmtRuntime(f.runtime_min)}</span>}
               </p>
-              <ul className="choices">{f.releases.map((r) => row(r, filmTitle(f)))}</ul>
+              <ul className="choices">
+                {f.releases.map((r) => row(r, r.episode ? `${filmTitle(f)} ${r.episode}` : filmTitle(f)))}
+              </ul>
             </section>
           ))}
           {result.unmatched.length > 0 && (
@@ -188,6 +190,7 @@ function ReleaseRow({
         <input type="radio" name="release" checked={checked} disabled={r.too_big} onChange={onChange} />
         <span className="release-body">
           <span className="release-facts num">
+            {r.episode && <span className="quality">{r.episode}</span>}
             {quality && <span className="quality">{quality}</span>}
             {fmtBytes(r.size) && <span>{fmtBytes(r.size)}</span>}
             {showFiles && r.files != null && r.files > 1 && <span>{r.files.toLocaleString()} files</span>}

@@ -90,3 +90,26 @@ def test_add_magnet_with_title(client, monkeypatch):
     assert r.status_code == 201
     movie = client.get(f"/movies/{r.json()['movie_id']}").json()
     assert movie["title"] == "Night of the Living Dead (1968)"
+
+
+def test_tv_episodes_sorted_and_labelled(configured):
+    def ep(h, label, seeders):
+        return {"infoHash": h, "seeders": seeders, "videoResolution": "V1080p",
+                "torrent": {"name": f"El.Turco.{label}.1080p", "size": 10**9, "filesCount": 1,
+                            "magnetUri": f"magnet:?xt=urn:btih:{h}"},
+                "content": {"id": "tv-1", "title": "El-Turk", "releaseYear": 2025},
+                "episodes": {"label": label}}
+
+    items = [ep("a", "S01E02", 5), ep("b", "S01E01", 1), ep("c", "S01E01", 9)]
+    seen = []
+
+    def handler(req):
+        seen.append(req.read().decode())
+        return httpx.Response(200, json={"data": {"torrentContent": {"search": {
+            "totalCount": 3, "items": items}}}})
+
+    r = bitmagnet.search("el turco", client=mock_client(handler))
+    assert "tv_show" in seen[0]
+    [show] = r["films"]
+    assert [(x["episode"], x["seeders"]) for x in show["releases"]] == [
+        ("S01E01", 9), ("S01E01", 1), ("S01E02", 5)]

@@ -241,7 +241,7 @@ iPhone                                Desktop
 | Import file gone | "That file isn't in the import folder any more." |
 | Torrent with no video | "This torrent has no movie file FrameHound can index." |
 | Finding: looking | The note under the field reads "Looking…". There is no spinner. |
-| Finding: no results | "Bitmagnet hasn't seen a movie torrent called that. It keeps crawling, so try another spelling or check back later." |
+| Finding: no results | "Bitmagnet hasn't seen a movie or show torrent called that. It keeps crawling, so try another spelling or check back later." |
 | Finding: Bitmagnet down | "FrameHound can't reach Bitmagnet. Check that it's running on the server." with **Details** |
 | Finding: no seeders | Under the release: "No seeders seen. It may not download." It can still be picked. |
 | Finding: too large | Under the release: "Larger than this FrameHound's 40 GB limit". The radio is disabled. |

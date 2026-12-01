@@ -1,4 +1,4 @@
-"""Find movie torrents by name in a local Bitmagnet (DHT crawler) over GraphQL.
+"""Find movie and TV episode torrents by name in a local Bitmagnet (DHT crawler) over GraphQL.
 
 Releases come back grouped under the film Bitmagnet matched them to (TMDB), so
 the picker can show one heading per film. Adding a pick goes through the usual
@@ -17,7 +17,7 @@ query Find($q: String!, $limit: Int!) {
   torrentContent {
     search(input: {
       queryString: $q, limit: $limit, totalCount: true,
-      facets: { contentType: { filter: [movie] } },
+      facets: { contentType: { filter: [movie, tv_show] } },
       orderBy: [{ field: relevance, descending: true }]
     }) {
       totalCount
@@ -25,6 +25,7 @@ query Find($q: String!, $limit: Int!) {
         infoHash seeders leechers videoResolution videoSource videoCodec
         torrent { name size filesCount magnetUri }
         content { id title releaseYear runtime }
+        episodes { label }
       }
     }
   }
@@ -76,12 +77,14 @@ def _release(item: dict, max_bytes: int) -> dict | None:
         "resolution": res[1:] if res and res.startswith("V") else res,
         "source": item.get("videoSource"),
         "codec": item.get("videoCodec"),
+        # "S01E04", "S01" for a season pack; None for a movie.
+        "episode": (item.get("episodes") or {}).get("label"),
         "too_big": bool(size and size > max_bytes),
     }
 
 
 def group(items: list[dict], total: int, max_bytes: int) -> dict:
-    """Films in the order of their best-ranked release; releases by seeders."""
+    """Films in the order of their best-ranked release; releases by episode, then seeders."""
     films: dict[str, dict] = {}
     unmatched: list[dict] = []
     for item in items:
@@ -97,6 +100,6 @@ def group(items: list[dict], total: int, max_bytes: int) -> dict:
             "runtime_min": c.get("runtime"), "releases": []})
         f["releases"].append(rel)
     for f in films.values():
-        f["releases"].sort(key=lambda r: -(r["seeders"] or 0))
+        f["releases"].sort(key=lambda r: (r["episode"] or "", -(r["seeders"] or 0)))
     return {"films": list(films.values()), "unmatched": unmatched, "total": total,
             "max_bytes": max_bytes}

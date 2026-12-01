@@ -146,6 +146,8 @@ export interface TorrentRelease {
   resolution: string | null;
   source: string | null;
   codec: string | null;
+  /** A TV torrent's episode, like "S01E04", or "S01" for a season pack. Null for a movie. */
+  episode: string | null;
   /** Larger than the server's MAX_BYTES. */
   too_big: boolean;
 }
