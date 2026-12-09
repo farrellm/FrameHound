@@ -1,4 +1,4 @@
-.PHONY: help setup dev-api dev-web lint typecheck test test-slow check build up down ps deploy undeploy status logs
+.PHONY: help setup dev-api dev-web lint typecheck test test-slow check build up down ps colab-token deploy undeploy status logs
 
 SHELL := bash
 .SHELLFLAGS := -euo pipefail -c
@@ -54,6 +54,15 @@ down: ## Stop the stack
 
 ps: ## Show the stack's containers
 	docker compose ps
+
+# The host colab CLI's python (uv tool install google-colab-cli), for its keyring.
+COLAB_PY ?= $(HOME)/.local/share/uv/tools/google-colab-cli/bin/python
+
+colab-token: ## Copy the host's colab sign-in into the containers' keyring (stack up)
+	$(COLAB_PY) -c 'import sys, keyring; t = keyring.get_password("google-colab-cli", "oauth_token"); sys.exit("No colab token in the host keyring: run `colab usage` to sign in.") if not t else print(t)' \
+		| docker compose exec -T api /opt/uv-tools/google-colab-cli/bin/python -c 'import sys, keyring; t = sys.stdin.read().strip(); sys.exit("No token received.") if not t else keyring.set_password("google-colab-cli", "oauth_token", t)'
+	docker compose exec -T api colab sessions >/dev/null
+	@echo "Colab sign-in copied; the containers can reach Colab."
 
 # ── Deploy ────────────────────────────────────────────────────────────────────
 

@@ -9,8 +9,16 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
 # The colab CLI drives indexing on Colab GPUs; pinned, since its output is parsed.
 # renovate: datasource=pypi depName=google-colab-cli
 ARG COLAB_CLI_VERSION=0.8.1
+# From 0.8 the CLI keeps its OAuth token in an OS keyring, and a container has
+# none: keyrings.alt gives it a file one, which compose mounts from the host
+# (COLAB_KEYRING_DIR). Not the shared ~/.config/colab-cli, whose token.json the
+# host CLI deletes on every run.
+# renovate: datasource=pypi depName=keyrings.alt
+ARG KEYRINGS_ALT_VERSION=5.0.2
 RUN UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin \
-    uv tool install --python /usr/local/bin/python3 google-colab-cli==${COLAB_CLI_VERSION}
+    uv tool install --python /usr/local/bin/python3 \
+      --with keyrings.alt==${KEYRINGS_ALT_VERSION} google-colab-cli==${COLAB_CLI_VERSION}
+ENV PYTHON_KEYRING_BACKEND=keyrings.alt.file.PlaintextKeyring
 
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never \
     UV_PROJECT_ENVIRONMENT=/opt/venv PATH=/opt/venv/bin:$PATH

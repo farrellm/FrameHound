@@ -61,6 +61,11 @@ Indexing runs on Colab by default. Sign the `colab` CLI in on the host first
 (`colab usage` prompts the first time); compose mounts `~/.config/colab-cli`
 into the containers. Set `INDEX_BACKEND=local` to index on this machine.
 
+<a id="colab-sign-in"></a>The CLI keeps its token in the OS keyring, and the
+containers use their own file keyring in `~/.local/share/framehound/colab-keyring`
+(`COLAB_KEYRING_DIR`). Copy the host's token into it once, with the stack
+up: `make colab-token`. Run it again if Colab sign-in ever expires.
+
 Movies, indexes, and model weights live in the `fh-data` volume, or in a host
 directory set by `FH_DATA_DIR` in `.env` (see `.env.example`). The first index
 downloads Whisper large-v3 (about 3 GB). On a CPU, large-v3 takes roughly as long
